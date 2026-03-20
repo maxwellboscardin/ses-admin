@@ -94,8 +94,8 @@ async function logout() {
 }
 
 // ─── Users Tab ───────────────────────────────────────────────
-const TEAM_ORDER = [null, 'REI', 'Trust'];
-const TEAM_LABELS = { null: 'Leadership', REI: 'REI', Trust: 'Trust' };
+const TEAM_ORDER = [null, 'REI', 'Trust', 'Shared Services'];
+const TEAM_LABELS = { null: 'Leadership', REI: 'REI', Trust: 'Trust', 'Shared Services': 'Shared Services' };
 
 function renderUsers() {
   document.getElementById('userCount').textContent = `(${users.length})`;
@@ -368,6 +368,7 @@ function showAddUser() {
           <option value="">Leadership</option>
           <option value="REI">REI</option>
           <option value="Trust">Trust</option>
+          <option value="Shared Services">Shared Services</option>
         </select>
       </div>
       <div id="m-error" class="modal-error"></div>
@@ -423,6 +424,7 @@ function showEditUser(id) {
           <option value="" ${!u.team_group ? 'selected' : ''}>Leadership</option>
           <option value="REI" ${u.team_group === 'REI' ? 'selected' : ''}>REI</option>
           <option value="Trust" ${u.team_group === 'Trust' ? 'selected' : ''}>Trust</option>
+          <option value="Shared Services" ${u.team_group === 'Shared Services' ? 'selected' : ''}>Shared Services</option>
         </select>
       </div>
       <div id="m-error" class="modal-error"></div>

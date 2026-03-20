@@ -94,15 +94,15 @@ async function logout() {
 }
 
 // ─── Users Tab ───────────────────────────────────────────────
-const TEAM_ORDER = [null, 'REI', 'Trust', 'Shared Services'];
-const TEAM_LABELS = { null: 'Leadership', REI: 'REI', Trust: 'Trust', 'Shared Services': 'Shared Services' };
+const TEAM_ORDER = ['_none', 'REI', 'Trust', 'Shared Services'];
+const TEAM_LABELS = { '_none': 'Leadership', REI: 'REI', Trust: 'Trust', 'Shared Services': 'Shared Services' };
 
 function renderUsers() {
   document.getElementById('userCount').textContent = `(${users.length})`;
 
   const groups = {};
   for (const u of users) {
-    const key = u.team_group || null;
+    const key = u.team_group || '_none';
     if (!groups[key]) groups[key] = [];
     groups[key].push(u);
   }

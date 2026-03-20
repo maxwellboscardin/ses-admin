@@ -43,6 +43,20 @@ app.use(requireAuth);
 // --- Admin API ---
 app.use('/api/users', adminRoutes);
 
+// --- Activity log API ---
+app.get('/api/activity', async (_req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, user_id, username, display_name, action, service, ip_address, created_at
+       FROM activity_log ORDER BY created_at DESC LIMIT 200`
+    );
+    res.json({ activity: rows });
+  } catch (err) {
+    console.error('Activity log error:', err);
+    res.status(500).json({ error: 'Failed to load activity' });
+  }
+});
+
 // --- Static files ---
 app.use(express.static(join(__dirname, 'public')));
 

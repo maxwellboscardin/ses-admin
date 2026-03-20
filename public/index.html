@@ -38,8 +38,43 @@
     }
     .btn-logout:hover { background: #f5f5f7; }
 
+    /* Tab bar */
+    .tab-bar {
+      display: flex;
+      gap: 0.25rem;
+      background: #e8e8ed;
+      border-radius: 0.625rem;
+      padding: 0.1875rem;
+      max-width: 960px;
+      margin: 1.5rem auto 0;
+      width: calc(100% - 4rem);
+    }
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.4375rem 1rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      color: #636366;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: white;
+      color: #1d1d1f;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .tab-btn:not(.active):hover { color: #1d1d1f; }
+
     /* Main */
-    main { max-width: 960px; margin: 0 auto; padding: 2rem; }
+    main { max-width: 960px; margin: 0 auto; padding: 1.25rem 2rem 2rem; }
+
+    /* Tab panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     /* Title bar */
     .title-bar {
@@ -167,6 +202,169 @@
     .btn-sm.danger { border-color: #fecaca; color: #dc2626; }
     .btn-sm.danger:hover { background: #fef2f2; }
 
+    /* ─── Permissions table ─── */
+    .perm-table {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      width: 100%;
+    }
+    .perm-table table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .perm-table th {
+      text-align: center;
+      padding: 0.75rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: #86868b;
+      border-bottom: 1px solid #e5e5ea;
+      letter-spacing: 0.02em;
+    }
+    .perm-table th:first-child { text-align: left; padding-left: 1rem; }
+    .perm-table td {
+      padding: 0.625rem 0.5rem;
+      text-align: center;
+      border-bottom: 1px solid #f2f2f7;
+    }
+    .perm-table td:first-child {
+      text-align: left;
+      padding-left: 1rem;
+    }
+    .perm-table tr:last-child td { border-bottom: none; }
+    .perm-user-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .perm-user-cell .avatar { width: 1.75rem; height: 1.75rem; font-size: 0.75rem; }
+    .perm-user-name { font-size: 0.8125rem; font-weight: 500; }
+    .perm-user-sub { font-size: 0.6875rem; color: #86868b; }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 2.25rem;
+      height: 1.375rem;
+      display: inline-block;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #e5e5ea;
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      width: 1.0625rem;
+      height: 1.0625rem;
+      background: white;
+      border-radius: 50%;
+      top: 0.15625rem;
+      left: 0.15625rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s;
+    }
+    .toggle input:checked + .toggle-track {
+      background: #34c759;
+    }
+    .toggle input:checked + .toggle-track::after {
+      transform: translateX(0.875rem);
+    }
+
+    /* ─── Activity feed ─── */
+    .activity-list { display: flex; flex-direction: column; gap: 0.375rem; }
+    .activity-item {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .activity-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.75rem;
+    }
+    .activity-icon.login { background: #dcfce7; color: #16a34a; }
+    .activity-icon.logout { background: #fee2e2; color: #dc2626; }
+    .activity-icon.denied { background: #fef3c7; color: #d97706; }
+    .activity-icon.password { background: #dbeafe; color: #2563eb; }
+    .activity-body { flex: 1; min-width: 0; }
+    .activity-text { font-size: 0.8125rem; }
+    .activity-text strong { font-weight: 600; }
+    .activity-service {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: #636366;
+      background: #f2f2f7;
+      padding: 0.0625rem 0.375rem;
+      border-radius: 0.25rem;
+      display: inline-block;
+    }
+    .activity-meta { font-size: 0.6875rem; color: #aeaeb2; margin-top: 0.125rem; }
+    .activity-time { font-size: 0.6875rem; color: #aeaeb2; white-space: nowrap; flex-shrink: 0; }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #aeaeb2;
+      font-size: 0.875rem;
+    }
+
+    /* ─── Info card (password change tutorial) ─── */
+    .info-card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .info-card h3 {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .info-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .info-step {
+      display: flex;
+      gap: 0.625rem;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: #0071e3;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.0625rem;
+    }
+    .step-text { font-size: 0.8125rem; color: #636366; line-height: 1.5; }
+    .step-text strong { color: #1d1d1f; }
+
     /* Modal */
     .modal-overlay {
       position: fixed;
@@ -250,6 +448,8 @@
     @media (max-width: 640px) {
       .user-grid { grid-template-columns: 1fr; }
       main { padding: 1rem; }
+      .tab-bar { width: calc(100% - 2rem); }
+      .perm-table { overflow-x: auto; }
     }
   </style>
 </head>
@@ -262,12 +462,55 @@
     </div>
   </header>
 
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="users">Users</button>
+    <button class="tab-btn" data-tab="permissions">Permissions</button>
+    <button class="tab-btn" data-tab="activity">Activity</button>
+  </div>
+
   <main>
-    <div class="title-bar">
-      <h2>Users <span class="count" id="userCount"></span></h2>
-      <button class="btn-add" id="addUserBtn">Add User</button>
+    <div class="tab-panel active" id="panel-users">
+      <div class="title-bar">
+        <h2>Users <span class="count" id="userCount"></span></h2>
+        <button class="btn-add" id="addUserBtn">Add User</button>
+      </div>
+      <div class="info-card">
+        <h3>Password Change Flow</h3>
+        <div class="info-steps">
+          <div class="info-step">
+            <span class="step-num">1</span>
+            <span class="step-text">You <strong>set a password</strong> for the user via the Reset Password button on their card below.</span>
+          </div>
+          <div class="info-step">
+            <span class="step-num">2</span>
+            <span class="step-text"><strong>Give them the password</strong> (visible on their card). They use it to log into any SES service.</span>
+          </div>
+          <div class="info-step">
+            <span class="step-num">3</span>
+            <span class="step-text">On each service's login page, they can <strong>change their password</strong> after logging in. The new password syncs across all services since they share the same account.</span>
+          </div>
+          <div class="info-step">
+            <span class="step-num">4</span>
+            <span class="step-text">If they forget it, just <strong>reset it here</strong> and tell them the new one. Their updated password shows on their card.</span>
+          </div>
+        </div>
+      </div>
+      <div id="userList"></div>
     </div>
-    <div id="userList"></div>
+
+    <div class="tab-panel" id="panel-permissions">
+      <div class="title-bar">
+        <h2>Permissions</h2>
+      </div>
+      <div id="permTable"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-activity">
+      <div class="title-bar">
+        <h2>Activity</h2>
+      </div>
+      <div id="activityList"></div>
+    </div>
   </main>
 
   <div id="modalContainer"></div>

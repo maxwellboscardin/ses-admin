@@ -1,7 +1,20 @@
 /* SES Admin — Frontend */
 
 let users = [];
+let allServices = [];
 let currentUser = null;
+let activeTab = 'users';
+
+// Service display names
+const SERVICE_LABELS = {
+  'marketing-hq': 'Marketing HQ',
+  'presentations': 'Presentations',
+  'qubie-research': 'QUBIE Research',
+  'handbook': 'Handbook',
+  'campaigns': 'Campaigns',
+  'website': 'Website',
+  'admin': 'Admin',
+};
 
 // ─── Init ────────────────────────────────────────────────────
 async function init() {
@@ -18,8 +31,24 @@ async function init() {
   document.getElementById('logoutBtn').addEventListener('click', logout);
   document.getElementById('addUserBtn').addEventListener('click', showAddUser);
 
+  // Tab switching
+  document.getElementById('tabBar').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    switchTab(btn.dataset.tab);
+  });
+
   await loadUsers();
-  render();
+  renderUsers();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tab}`));
+
+  if (tab === 'permissions') renderPermissions();
+  if (tab === 'activity') loadAndRenderActivity();
 }
 
 // ─── API ─────────────────────────────────────────────────────
@@ -27,6 +56,7 @@ async function loadUsers() {
   const res = await fetch('/api/users');
   const data = await res.json();
   users = data.users || [];
+  allServices = data.services || [];
 }
 
 async function apiPost(url, body) {
@@ -63,11 +93,11 @@ async function logout() {
   window.location.href = '/login';
 }
 
-// ─── Render ──────────────────────────────────────────────────
+// ─── Users Tab ───────────────────────────────────────────────
 const TEAM_ORDER = [null, 'REI', 'Trust'];
 const TEAM_LABELS = { null: 'Leadership', REI: 'REI', Trust: 'Trust' };
 
-function render() {
+function renderUsers() {
   document.getElementById('userCount').textContent = `(${users.length})`;
 
   const groups = {};
@@ -80,7 +110,6 @@ function render() {
   const container = document.getElementById('userList');
   container.innerHTML = '';
 
-  // Ordered teams first, then any extras
   const seen = new Set();
   const orderedKeys = [];
   for (const k of TEAM_ORDER) {
@@ -147,7 +176,6 @@ function createCard(u) {
     </div>
   `;
 
-  // Event delegation within card
   card.addEventListener('click', (e) => {
     const copyBtn = e.target.closest('.btn-copy');
     if (copyBtn) {
@@ -164,6 +192,136 @@ function createCard(u) {
   });
 
   return card;
+}
+
+// ─── Permissions Tab ─────────────────────────────────────────
+function renderPermissions() {
+  const container = document.getElementById('permTable');
+
+  const headerCells = allServices
+    .map((s) => `<th>${esc(SERVICE_LABELS[s] || s)}</th>`)
+    .join('');
+
+  const rows = users.map((u) => {
+    const initial = (u.display_name || u.username)[0].toUpperCase();
+    const cells = allServices.map((s) => {
+      const allowed = u.allowed_services === null || (u.allowed_services && u.allowed_services.includes(s));
+      return `<td>
+        <label class="toggle">
+          <input type="checkbox" ${allowed ? 'checked' : ''} data-user="${u.id}" data-service="${s}">
+          <span class="toggle-track"></span>
+        </label>
+      </td>`;
+    }).join('');
+
+    return `<tr>
+      <td>
+        <div class="perm-user-cell">
+          <div class="avatar">${initial}</div>
+          <div>
+            <div class="perm-user-name">${esc(u.display_name)}</div>
+            <div class="perm-user-sub">${esc(u.username)}</div>
+          </div>
+        </div>
+      </td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="perm-table">
+      <table>
+        <thead><tr><th>User</th>${headerCells}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+
+  // Listen for toggle changes
+  container.addEventListener('change', async (e) => {
+    const input = e.target;
+    if (!input.dataset.user) return;
+
+    const userId = input.dataset.user;
+    const service = input.dataset.service;
+    const enabled = input.checked;
+
+    try {
+      const data = await apiPatch(`/api/users/${userId}/services`, { service, enabled });
+      // Update local state
+      const user = users.find((u) => u.id === parseInt(userId));
+      if (user) user.allowed_services = data.allowed_services;
+      toast(`${SERVICE_LABELS[service] || service} ${enabled ? 'enabled' : 'disabled'}`);
+    } catch (err) {
+      // Revert toggle
+      input.checked = !enabled;
+      toast(err.message);
+    }
+  });
+}
+
+// ─── Activity Tab ────────────────────────────────────────────
+async function loadAndRenderActivity() {
+  const container = document.getElementById('activityList');
+  container.innerHTML = '<div class="empty-state">Loading...</div>';
+
+  try {
+    const res = await fetch('/api/activity');
+    const data = await res.json();
+    const activity = data.activity || [];
+
+    if (!activity.length) {
+      container.innerHTML = '<div class="empty-state">No activity yet. Login events will appear here as users sign into SES services.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    const list = document.createElement('div');
+    list.className = 'activity-list';
+
+    for (const item of activity) {
+      const el = document.createElement('div');
+      el.className = 'activity-item';
+
+      let iconClass = 'login';
+      let iconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>';
+
+      if (item.action === 'logout') {
+        iconClass = 'logout';
+        iconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+      } else if (item.action === 'login_denied') {
+        iconClass = 'denied';
+        iconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>';
+      } else if (item.action === 'password_change') {
+        iconClass = 'password';
+        iconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      }
+
+      let actionText = `<strong>${esc(item.display_name || item.username)}</strong> logged in`;
+      if (item.action === 'logout') {
+        actionText = `<strong>${esc(item.display_name || item.username)}</strong> logged out`;
+      } else if (item.action === 'login_denied') {
+        actionText = `<strong>${esc(item.display_name || item.username)}</strong> was denied access`;
+      } else if (item.action === 'password_change') {
+        actionText = `<strong>${esc(item.display_name || item.username)}</strong> changed password`;
+      }
+
+      el.innerHTML = `
+        <div class="activity-icon ${iconClass}">${iconSvg}</div>
+        <div class="activity-body">
+          <div class="activity-text">${actionText} <span class="activity-service">${esc(SERVICE_LABELS[item.service] || item.service)}</span></div>
+          <div class="activity-meta">${item.ip_address || ''}</div>
+        </div>
+        <span class="activity-time">${fmtRelative(item.created_at)}</span>
+      `;
+
+      list.appendChild(el);
+    }
+
+    container.appendChild(list);
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">Failed to load activity: ${esc(err.message)}</div>`;
+  }
 }
 
 // ─── Modals ──────────────────────────────────────────────────
@@ -233,7 +391,7 @@ function showAddUser() {
       });
       closeModal();
       await loadUsers();
-      render();
+      renderUsers();
       toast('User added');
     } catch (err) {
       errEl.textContent = err.message;
@@ -286,7 +444,7 @@ function showEditUser(id) {
       });
       closeModal();
       await loadUsers();
-      render();
+      renderUsers();
       toast('User updated');
     } catch (err) {
       errEl.textContent = err.message;
@@ -323,7 +481,7 @@ function showResetPw(id) {
       });
       closeModal();
       await loadUsers();
-      render();
+      renderUsers();
       toast('Password reset');
     } catch (err) {
       errEl.textContent = err.message;
@@ -354,7 +512,7 @@ function showDeleteUser(id) {
       await apiDelete(`/api/users/${id}`);
       closeModal();
       await loadUsers();
-      render();
+      renderUsers();
       toast('User deleted');
     } catch (err) {
       errEl.textContent = err.message;
@@ -374,6 +532,22 @@ function fmtDate(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function fmtRelative(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const now = new Date();
+  const diffMs = now - d;
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHr = Math.floor(diffMs / 3600000);
+  const diffDay = Math.floor(diffMs / 86400000);
+
+  if (diffMin < 1) return 'Just now';
+  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffHr < 24) return `${diffHr}h ago`;
+  if (diffDay < 7) return `${diffDay}d ago`;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 function toast(msg) {

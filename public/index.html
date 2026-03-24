@@ -318,6 +318,28 @@
     .activity-meta { font-size: 0.6875rem; color: #aeaeb2; margin-top: 0.125rem; }
     .activity-time { font-size: 0.6875rem; color: #aeaeb2; white-space: nowrap; flex-shrink: 0; }
 
+    /* ─── Services tab ─── */
+    .services-desc {
+      font-size: 0.8125rem;
+      color: #86868b;
+      margin-bottom: 1rem;
+    }
+    .service-row {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .service-info { display: flex; flex-direction: column; gap: 0.125rem; }
+    .service-name { font-size: 0.9375rem; font-weight: 600; }
+    .service-status { font-size: 0.6875rem; color: #86868b; }
+    .service-status .auth-on { color: #34c759; font-weight: 500; }
+    .service-status .auth-off { color: #ff9500; font-weight: 500; }
+
     .empty-state {
       text-align: center;
       padding: 3rem 1rem;
@@ -465,6 +487,7 @@
   <div class="tab-bar" id="tabBar">
     <button class="tab-btn active" data-tab="users">Users</button>
     <button class="tab-btn" data-tab="permissions">Permissions</button>
+    <button class="tab-btn" data-tab="services">Services</button>
     <button class="tab-btn" data-tab="activity">Activity</button>
   </div>
 
@@ -503,6 +526,14 @@
         <h2>Permissions</h2>
       </div>
       <div id="permTable"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-services">
+      <div class="title-bar">
+        <h2>Services</h2>
+      </div>
+      <p class="services-desc">Control whether each SES service requires login. When auth is off, the service is publicly accessible.</p>
+      <div id="servicesList"></div>
     </div>
 
     <div class="tab-panel" id="panel-activity">

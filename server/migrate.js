@@ -46,5 +46,26 @@ export async function migrate() {
     CREATE INDEX IF NOT EXISTS idx_session_expire ON session (expire)
   `);
 
+  // Service-level settings (auth toggle per service)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS service_settings (
+      service_name TEXT PRIMARY KEY,
+      auth_enabled BOOLEAN NOT NULL DEFAULT true,
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  // Seed all known services (no-op if already exist)
+  const services = [
+    'marketing-hq', 'presentations', 'qubie-research',
+    'handbook', 'campaigns', 'website', 'admin'
+  ];
+  for (const s of services) {
+    await pool.query(
+      `INSERT INTO service_settings (service_name) VALUES ($1) ON CONFLICT DO NOTHING`,
+      [s]
+    );
+  }
+
   console.log('Migration complete');
 }

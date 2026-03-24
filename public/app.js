@@ -48,6 +48,7 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tab}`));
 
   if (tab === 'permissions') renderPermissions();
+  if (tab === 'services') loadAndRenderServices();
   if (tab === 'activity') loadAndRenderActivity();
 }
 
@@ -258,6 +259,63 @@ function renderPermissions() {
       toast(err.message);
     }
   });
+}
+
+// ─── Services Tab ───────────────────────────────────────────
+async function loadAndRenderServices() {
+  const container = document.getElementById('servicesList');
+  container.innerHTML = '<div class="empty-state">Loading...</div>';
+
+  try {
+    const res = await fetch('/api/services');
+    const data = await res.json();
+    const services = data.services || [];
+
+    container.innerHTML = '';
+
+    for (const svc of services) {
+      const row = document.createElement('div');
+      row.className = 'service-row';
+
+      const label = SERVICE_LABELS[svc.service_name] || svc.service_name;
+      const statusHtml = svc.auth_enabled
+        ? '<span class="auth-on">Login required</span>'
+        : '<span class="auth-off">Public (no login)</span>';
+
+      row.innerHTML = `
+        <div class="service-info">
+          <div class="service-name">${esc(label)}</div>
+          <div class="service-status">${statusHtml}</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" ${svc.auth_enabled ? 'checked' : ''} data-service="${esc(svc.service_name)}">
+          <span class="toggle-track"></span>
+        </label>
+      `;
+
+      row.querySelector('input').addEventListener('change', async (e) => {
+        const input = e.target;
+        const serviceName = input.dataset.service;
+        const enabled = input.checked;
+        const statusEl = row.querySelector('.service-status');
+
+        try {
+          await apiPatch(`/api/services/${serviceName}`, { auth_enabled: enabled });
+          statusEl.innerHTML = enabled
+            ? '<span class="auth-on">Login required</span>'
+            : '<span class="auth-off">Public (no login)</span>';
+          toast(`${esc(label)} auth ${enabled ? 'enabled' : 'disabled'}`);
+        } catch (err) {
+          input.checked = !enabled;
+          toast(err.message);
+        }
+      });
+
+      container.appendChild(row);
+    }
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">Failed to load services: ${esc(err.message)}</div>`;
+  }
 }
 
 // ─── Activity Tab ────────────────────────────────────────────

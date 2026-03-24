@@ -43,6 +43,41 @@ app.use(requireAuth);
 // --- Admin API ---
 app.use('/api/users', adminRoutes);
 
+// --- Service settings API ---
+app.get('/api/services', async (_req, res) => {
+  try {
+    const { rows } = await pool.query(
+      'SELECT service_name, auth_enabled, updated_at FROM service_settings ORDER BY service_name'
+    );
+    res.json({ services: rows });
+  } catch (err) {
+    console.error('Service settings error:', err);
+    res.status(500).json({ error: 'Failed to load service settings' });
+  }
+});
+
+app.patch('/api/services/:name', async (req, res) => {
+  const { name } = req.params;
+  const { auth_enabled } = req.body;
+
+  if (typeof auth_enabled !== 'boolean') {
+    return res.status(400).json({ error: 'auth_enabled must be a boolean' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `UPDATE service_settings SET auth_enabled = $1, updated_at = NOW()
+       WHERE service_name = $2 RETURNING *`,
+      [auth_enabled, name]
+    );
+    if (!rows.length) return res.status(404).json({ error: 'Service not found' });
+    res.json({ service: rows[0] });
+  } catch (err) {
+    console.error('Update service error:', err);
+    res.status(500).json({ error: 'Failed to update service' });
+  }
+});
+
 // --- Activity log API ---
 app.get('/api/activity', async (_req, res) => {
   try {
